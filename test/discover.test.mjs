@@ -7,6 +7,8 @@ import { openDiscoverStore } from '../lib/db.mjs';
 
 const directory = mkdtempSync(join(tmpdir(), 'coy-discover-'));
 process.env.COY_DB_PATH = join(directory, 'http-test.sqlite');
+// Legacy HTTP contract tests are independent of hosting environment variables.
+process.env.COY_PUBLIC_DEMO = '0';
 const { handleFeed, handleMatches, handleSwipe } = await import('../lib/http.mjs');
 
 after(() => rmSync(directory, { recursive: true, force: true }));
@@ -116,8 +118,9 @@ test('public demo partitions visitor state and never shares mutual matches', asy
     assert.notEqual(cookieA, cookieB);
     assert.equal((await a.json()).profiles.length, 30);
     assert.equal((await b.json()).profiles.length, 30);
-    const match = await handleSwipe(make('swipe', cookieA, {profileId:'profile-03',decision:'like'}));
-    assert.equal((await match.json()).createdMatch, true);
+    const responses = await Promise.all([1,2].map(() => handleSwipe(make('swipe', cookieA, {profileId:'profile-03',decision:'like'}))));
+    const outcomes = await Promise.all(responses.map(response=>response.json()));
+    assert.equal(outcomes.filter(outcome=>outcome.createdMatch).length, 1);
     assert.equal((await handleFeed(make('feed',cookieA)).json()).profiles.length,29);
     assert.equal((await handleFeed(make('feed',cookieB)).json()).profiles.length,30);
     assert.equal((await handleMatches(make('matches',cookieA)).json()).matches.length,1);
