@@ -101,3 +101,28 @@ test('passing on every remaining profile empties the feed without matching', () 
     store.close();
   }
 });
+
+
+test('public demo partitions visitor state and never shares mutual matches', async () => {
+  process.env.COY_PUBLIC_DEMO = '1';
+  process.env.COY_COOKIE_SECURE = '0';
+  try {
+    const make = (path, cookie, body) => new Request('http://localhost/'+path, {
+      method: body ? 'POST' : 'GET', headers: cookie ? {cookie} : {}, ...(body ? {body: JSON.stringify(body)} : {})
+    });
+    const a = handleFeed(make('feed'));
+    const b = handleFeed(make('feed'));
+    const cookieA = a.headers.get('set-cookie').split(';')[0], cookieB = b.headers.get('set-cookie').split(';')[0];
+    assert.notEqual(cookieA, cookieB);
+    assert.equal((await a.json()).profiles.length, 30);
+    assert.equal((await b.json()).profiles.length, 30);
+    const match = await handleSwipe(make('swipe', cookieA, {profileId:'profile-03',decision:'like'}));
+    assert.equal((await match.json()).createdMatch, true);
+    assert.equal((await handleFeed(make('feed',cookieA)).json()).profiles.length,29);
+    assert.equal((await handleFeed(make('feed',cookieB)).json()).profiles.length,30);
+    assert.equal((await handleMatches(make('matches',cookieA)).json()).matches.length,1);
+    assert.equal((await handleMatches(make('matches',cookieB)).json()).matches.length,0);
+  } finally {
+    delete process.env.COY_PUBLIC_DEMO; delete process.env.COY_COOKIE_SECURE;
+  }
+});

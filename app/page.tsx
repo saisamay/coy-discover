@@ -166,7 +166,7 @@ export default function DiscoverApp() {
           <div className="page-heading">
             <div>
               <h1>Discover<span>.</span></h1>
-              <p>Swipe right to like, left to pass. A match takes two.</p>
+              <p>Swipe right to like, left to pass. A match takes two.{process.env.NEXT_PUBLIC_COY_PUBLIC_DEMO === '1' && ' Fictional demo profiles; progress can reset when the demo restarts.'}</p>
             </div>
             {profiles && profiles.length > 0 && (
               <p className="remaining"><span />{profiles.length} {profiles.length === 1 ? 'profile' : 'profiles'} left</p>

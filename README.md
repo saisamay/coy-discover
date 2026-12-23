@@ -46,3 +46,7 @@ Malformed swipes return `400` and unknown profile IDs return `404`. The first de
 - The automated tests cover feed privacy, matching outcomes, persistence after reopening SQLite, duplicate submissions, invalid inputs, and an exhausted deck.
 
 All profile names and bios are fictional. Portraits are generated placeholders served locally.
+
+
+## Public portfolio demo branch
+Set COY_PUBLIC_DEMO=1 and NEXT_PUBLIC_COY_PUBLIC_DEMO=1 to isolate each visitor with a random HttpOnly, SameSite=Lax, Secure 24-hour cookie. Separate session IDs partition the original transactional SQLite store; no real accounts or personal data are collected. The demo caps active sessions and removes expired progress. Free Render hosting has ephemeral storage: progress survives page reloads while the instance is running, but resets after a restart, sleep or deployment. Keep the original main branch intact. Use COY_COOKIE_SECURE=0 only for local HTTP testing.
